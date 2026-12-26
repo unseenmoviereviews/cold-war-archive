@@ -40,7 +40,7 @@ function pin(i,j,remove=false){let a=s.pins['a'+i+q]??=[]
  save();question(i)
 }
 function field(k,label,min=0){return `<label for="${k}">${label}</label><textarea id="${k}" maxlength="5000" oninput="edit(this,${min})" placeholder="Сформулируйте своими словами…">${esc(s[k])}</textarea><div class="sub" id="n${k}">Слов: ${words(s[k])} / минимум ${min}</div>`}
-function edit(el,min){s[el.id]=el.value;if(min)$('n'+el.id).textContent='Слов: '+words(el.value)+' / минимум '+min;save()}
+function edit(el,min){s[el.id]=el.value;if(el.id.startsWith('a')&&$('task')){let b=$('task').querySelector?.('.actions .active');if(b)b.textContent=(q+1)+(complete(page-2,q)?' ✓':'')};if(min)$('n'+el.id).textContent='Слов: '+words(el.value)+' / минимум '+min;save()}
 function question(i){
  let k='a'+i+q
  $('task').innerHTML=`<span class="tag">Разбор документа</span><div class="actions">${qs[i].map((_,j)=>btn((j+1)+(complete(i,j)?' ✓':''),'switchQ('+i+','+j+')',q===j?'active':'ghost')).join('')}</div><h3>${qs[i][q]}</h3><p class="sub">Выберите в речи от одного до трёх фрагментов кнопкой «+ К ответу». Объясните, как они подтверждают вашу мысль.</p>${(s.pins[k]||[]).map(j=>`<blockquote>§ ${j+1} ${btn('Убрать','pin('+i+','+j+',true)','tiny')}<br>${esc(speeches[i][j])}</blockquote>`).join('')}${field(k,'Ваше объяснение',10)}<div class="actions">${q+1<qs[i].length?btn('Следующий вопрос →','switchQ('+i+','+(q+1)+')'):btn('Собрать схему ↓',"$('game').scrollIntoView()")}${btn('К тексту ↑',"$('find').scrollIntoView()",'ghost')}</div>`
@@ -59,7 +59,7 @@ function analysisPage(){return `<div class="wrap narrow"><div class="tag">Ито
 <details><summary>Открыть свои доказательства</summary>${qs.map((a,i)=>'<h3>'+titles[i+2]+'</h3>'+a.map((_,j)=>evidence(i,j)).join('')).join('')}</details>
 <h3>Библиотека</h3><p>Здесь даны краткие учебные пересказы и вопросы к ним. Если работали только с пересказом, так и укажите. Ссылки на оригиналы нужны для углублённой проверки.</p>${books.map(([t,u,d],j)=>`<details><summary>[${j+1}] ${t}</summary><p>${d}</p><a target="_blank" href="${u}">Публикация ↗</a></details>`).join('')}
 <div class="paper">${essays.map((t,j)=>field('e'+j,(j+1)+'. '+t,100)).join('')}</div>
-<div class="paper"><h3>Как вы использовали исследования?</h3><p>Для каждой работы укажите, что вы читали (пересказ или оригинал), и назовите мысль, с которой согласны или спорите. Для другой статьи приведите полную ссылку.</p>${books.map((a,j)=>field('b'+j,'['+(j+1)+'] '+a[0].split('.')[0]+' '+['Гэддис','Леффлер','Делонг и Айхенгрин'][j],4)).join('')}</div>${next(6,'Проверить работу')}</div>`}
+<div class="paper"><h3>Как вы использовали исследования?</h3><p>Для каждой работы укажите, что вы читали (пересказ или оригинал), и назовите мысль, с которой согласны или спорите. Для другой статьи приведите полную ссылку.</p>${books.map((a,j)=>field('b'+j,'['+(j+1)+'] '+['Гэддис','Леффлер','Делонг и Айхенгрин'][j],4)).join('')}</div>${next(6,'Проверить работу')}</div>`}
 function evidence(i,j){let k='a'+i+j;return '<p>'+esc(s[k])+'</p>'+(s.pins[k]||[]).map(n=>'<blockquote>§ '+(n+1)+' '+esc(speeches[i][n])+'</blockquote>').join('')}
 function payload(){return [s.person||'',s.group||'',[s.timeline?historyData[s.timeline-1][0]:'Рубеж не выбран',...games.map((g,i)=>titles[i+2]+': '+(s.done[i]?'собрано':'не завершено')+', проверок '+(s['try'+i]||0))].join('\n'),...qs.map((a,i)=>a.map((t,j)=>{let k='a'+i+j;return t+'\n'+(s[k]||'')+'\n'+(s.pins[k]||[]).map(n=>'§ '+(n+1)+' '+speeches[i][n]).join('\n')}).join('\n\n')),...essays.map((t,j)=>t+'\n'+(s['e'+j]||'')),books.map((b,i)=>b[0]+' '+(s['b'+i]||'')).join('\n'),s.logs.join('\n')||'Нет зафиксированных событий']}
 function review(){let ok=checks();return `<div class="wrap narrow"><div class="tag">Проверка перед отправкой</div><h2>Моя работа</h2><p>Черновик сохраняется на этом устройстве. Проверьте ответы и имя перед отправкой.</p>${ok.map((x,i)=>`<div class="line paper"><b>${x?'✓':'○'} ${titles[i+1]}</b><span>${i===0?s.timeline?historyData[s.timeline-1][0]:'Выберите рубеж':i===4?essays.filter((_,j)=>words(s['e'+j])>=100).length+'/3 эссе · '+books.filter((_,j)=>words(s['b'+j])>=4).length+'/3 разбора':qs[i-1].filter((_,j)=>complete(i-1,j)).length+'/'+qs[i-1].length+' с цитатой · схема '+(s.done[i-1]?'✓':'○')}</span>${btn('Открыть','go('+(i+1)+')','ghost')}</div>`).join('')}
@@ -68,7 +68,7 @@ function review(){let ok=checks();return `<div class="wrap narrow"><div class="t
 function resetWork(){if(!busy&&confirm('Удалить локальные ответы? Отправленная работа останется в таблице.')){localStorage.removeItem(key);location.reload()}}
 function downloadWork(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+payload().join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='Холодная война.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 async function sendWork(){
- if(s.sent||busy)return
+ if(s.sent)return say('Эта версия уже принята');if(busy)return
  let r=$('result')
  if(!checks().every(Boolean))return r.textContent='Завершите разделы с пустым кружком. Для каждого вопроса нужны цитата и объяснение от 10 слов.'
  if(!s.person?.trim()||!s.group?.trim())return r.textContent='Укажите имя, фамилию и группу.'
@@ -81,5 +81,5 @@ async function sendWork(){
 }
 for(let ev of ['paste','drop'])document.addEventListener(ev,e=>{if(e.target.tagName!=='TEXTAREA')return
  let k=e.target.id,j=+k[1],n=(e.clipboardData||e.dataTransfer)?.getData('text/plain').length||0
- if(n&&s.logs.length<400){s.logs.push((ev==='paste'?'Вставка':'Перенос')+' • '+(k[0]==='a'?titles[j+2]+' №'+(+k[2]+1):(k[0]==='b'?'Литература ':'Эссе ')+(j+1))+' • '+n+' зн.');save()}})
+ if(n&&s.logs.length<300){s.logs.push((ev==='paste'?'Вставка':'Перенос')+' • '+(k[0]==='a'?titles[j+2]+' №'+(+k[2]+1):(k[0]==='b'?'Литература ':'Эссе ')+(j+1))+' • '+n+' зн.');save()}})
 go(0)
