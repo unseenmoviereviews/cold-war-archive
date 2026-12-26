@@ -42,7 +42,7 @@ function home(){
  <div class="line sectiontitle">${heading('Архив  /  01—03','Три речи')}<small>10 вопросов &nbsp; · &nbsp; 3 схемы</small></div>
  <div class="shelf">${names.map((n,i)=>`<button class="file" onclick="go(${i+2})"><div class="pic" style="--x:${50*i}%"><small>0${i+1}</small></div><div class="caption"><small>${dates[i]}</small><h3>${n} <i>↗</i></h3>${['Уинстон Черчилль','Гарри Трумэн','Джордж Маршалл'][i]}</div></button>`).join('')}</div>
  <section class="research">${heading('Библиотека  /  Краткие разборы','Что говорят историки?')}${library()}</section>
- <footer>Черновик сохраняется в этом браузере. Преподаватель увидит ответы, цитаты, число проверок схем, поля и объём вставок и переносов. Прикреплённые цитаты учитываются отдельно. После сдачи на общем устройстве очистите черновик.<br><br>Иллюстрации созданы для практикума. Нумерация абзацев учебная.</footer></div>`
+ </div>`
 }
 function timeline(){return `<div class="wrap">${heading('01 / Предыстория','От Ялты до плана Маршалла')}<p>Листайте события и выберите свой рубеж. В итоговом эссе его можно пересмотреть.</p>${timeMarkup((s.timeline||1)-1)}<div class="line"><details><summary>Проверить документы</summary><a href="https://history.state.gov/milestones/1937-1945/potsdam-conf" target="_blank">Потсдам</a> · <a href="https://history.state.gov/historicaldocuments/frus1946v06/d475" target="_blank">Кеннан</a> · <a href="https://historyrussia.org/sobytiya/fultonskaya-rech-uinstona-cherchillya-1946-goda.html" target="_blank">Ответ Сталина</a> · <a href="https://www.archives.gov/milestone-documents/marshall-plan" target="_blank">Закон 1948 года</a></details>${next(2,'К речи Черчилля')}</div></div>`}
 function timeMarkup(i){
